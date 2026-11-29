@@ -304,6 +304,7 @@ def register_routes(app):
             "Allow: /privacy",
             "Allow: /about",
             "Disallow: /dashboard",
+            "Disallow: /admin-app",
             "Disallow: /create/",
             "Disallow: /api/",
             "Disallow: /admin/",

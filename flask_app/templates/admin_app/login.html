@@ -1,0 +1,47 @@
+{% extends "admin_app/_layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block head %}<style>
+.lg{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(900px 500px at 50% -10%,rgba(45,212,191,.16),transparent 60%),var(--bg)}
+.lg-card{width:100%;max-width:400px;padding:28px 24px 22px;border-radius:24px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);animation:lgUp .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgUp{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.lg-logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px}
+.lg-logo img{width:72px;height:72px;filter:drop-shadow(0 8px 18px rgba(45,212,191,.35))}
+.lg-logo h1{font-size:22px;font-weight:800}
+.lg-logo p{margin:0;color:var(--mut);font-size:13.5px}
+.lg label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:12px}
+.lg input{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.lg input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+.lg-pw{position:relative}.lg-pw button{position:absolute;right:8px;bottom:8px;height:34px;padding:0 10px;border:0;border-radius:9px;background:var(--card2);color:var(--mut);font-weight:700;font-size:12px;cursor:pointer}
+.lg-go{width:100%;height:52px;margin-top:6px;border:0;border-radius:15px;cursor:pointer;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(180deg,#e2512c,#c93a17);box-shadow:0 12px 26px -10px rgba(226,81,44,.75);transition:transform .2s}
+.lg-go:hover{transform:translateY(-2px)}.lg-go:disabled{opacity:.6;cursor:wait}
+.lg-err{min-height:20px;margin:6px 2px 0;color:#fca5a5;font-size:13.5px;font-weight:600}
+.lg-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.12);color:#fcd34d;font-size:12.5px}
+.lg-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12.5px;color:var(--mut)}
+.lg-foot a{color:var(--acc);font-weight:700}
+.lg-ios{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:12.5px;color:var(--mut)}
+</style>{% endblock %}
+{% block body %}
+<main class="lg"><form class="lg-card" id="lg-form" autocomplete="on">
+  <div class="lg-logo"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""><h1>Admin sign in</h1><p>Smart Study Guides</p></div>
+  {% if not configured %}<div class="lg-note">The admin sign-in isn't set up yet. Add <b>ADMIN_USERNAME</b> and <b>ADMIN_PASSWORD_HASH</b> in Vercel, then redeploy.</div>{% endif %}
+  <label>Username<input id="lg-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label class="lg-pw">Password<input id="lg-pass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lg-eye" aria-label="Show password">Show</button></label>
+  <div class="lg-err" id="lg-err" role="alert"></div>
+  <button class="lg-go" id="lg-go" type="submit">Sign in</button>
+  <div class="lg-ios" data-ios-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
+  <div class="lg-foot"><a href="/">← Back to website</a><button type="button" class="ad-btn" data-install hidden>Install app</button></div>
+</form></main>
+<script>
+(function(){
+  var f=document.getElementById('lg-form'),err=document.getElementById('lg-err'),go=document.getElementById('lg-go'),p=document.getElementById('lg-pass');
+  document.getElementById('lg-eye').addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';this.textContent=s?'Hide':'Show';});
+  f.addEventListener('submit',function(e){e.preventDefault();err.textContent='';go.disabled=true;go.textContent='Signing in…';
+    fetch('/admin-app/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'ssg-admin'},
+      body:JSON.stringify({username:document.getElementById('lg-user').value,password:p.value})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');return d;});})
+    .then(function(d){location.href=d.next||'/admin-app/';})
+    .catch(function(x){err.textContent=x.message;go.disabled=false;go.textContent='Sign in';p.value='';p.focus();});
+  });
+})();
+</script>
+{% endblock %}

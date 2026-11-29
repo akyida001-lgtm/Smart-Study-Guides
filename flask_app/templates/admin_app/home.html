@@ -1,0 +1,80 @@
+{% extends "admin_app/_layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<style>
+.hd h1{font-size:clamp(22px,4.5vw,30px);font-weight:800}.hd p{margin:4px 0 18px;color:var(--mut)}
+.sec{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 2px 10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.st{padding:16px 16px 14px;border-radius:18px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*40ms)}
+.st b{display:block;font:800 clamp(24px,5vw,30px) Montserrat;line-height:1.1}
+.st span{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.st.hot{border-color:rgba(245,158,11,.5);background:linear-gradient(180deg,rgba(245,158,11,.14),var(--card))}
+.st.hot b{color:#fcd34d}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tl{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+.tl:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 36px -18px rgba(45,212,191,.5)}
+.tl-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--card2)}
+.tl b{display:block;font:700 15px Montserrat}.tl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ins{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(34,197,94,.08));border:1px solid rgba(45,212,191,.35)}
+.ins p{margin:0;font-size:13.5px;color:var(--mut)}.ins strong{color:var(--tx);display:block;font-size:15px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.st,.tl{animation:none}}
+</style>{% endblock %}
+{% block body %}
+<header class="ad-top">
+  <a class="ad-brand" href="/admin-app/"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""><span>SSG<small>Admin</small></span></a>
+  <nav class="ad-nav" aria-label="Admin">
+    <a class="on" href="/admin-app/">Home</a><a href="/updates">Updates</a><a href="/questions">Questions</a><a href="/admin/chats">Chats</a><a href="/admin/users">Users</a><a href="/admin/content">Resources</a>
+  </nav>
+  <span class="ad-grow"></span>
+  <button class="ad-btn" data-install hidden>Install app</button>
+  <a class="ad-btn" href="/admin-app/logout">Sign out</a>
+</header>
+
+<main class="ad-main">
+  <div class="hd"><h1>Hello, {{ who }}</h1><p>Here is how the site is doing.</p></div>
+
+  <div class="sec">Needs attention</div>
+  <div class="stats">
+    <a class="st {% if s.unread %}hot{% endif %}" style="--i:0" href="/admin/chats"><b>{{ s.unread if s.unread is not none else '—' }}</b><span>Unread chat messages{% if s.chats %} ({{ s.chats }} open){% endif %}</span></a>
+    <a class="st {% if s.orders %}hot{% endif %}" style="--i:1" href="/admin/users"><b>{{ s.orders if s.orders is not none else '—' }}</b><span>Human orders waiting</span></a>
+    <a class="st {% if s.removals %}hot{% endif %}" style="--i:2" href="/admin/ai-removal-jobs"><b>{{ s.removals if s.removals is not none else '—' }}</b><span>AI-removal jobs waiting</span></a>
+    <a class="st {% if s.reports %}hot{% endif %}" style="--i:3" href="/admin/feed"><b>{{ s.reports if s.reports is not none else '—' }}</b><span>Feed reports this week</span></a>
+  </div>
+
+  <div class="sec">The business</div>
+  <div class="stats">
+    <div class="st" style="--i:4"><b>{{ s.users if s.users is not none else '—' }}</b><span>Users{% if s.new_users %} · {{ s.new_users }} new this week{% endif %}</span></div>
+    <div class="st" style="--i:5"><b>{{ s.subs if s.subs is not none else '—' }}</b><span>Active Weekly Passes</span></div>
+    <div class="st" style="--i:6"><b>{{ s.assignments if s.assignments is not none else '—' }}</b><span>Assignments this week</span></div>
+    <div class="st" style="--i:7"><b>{% if s.revenue is not none %}${{ '%.0f'|format(s.revenue) }}{% else %}—{% endif %}</b><span>Passes sold, last 30 days</span></div>
+  </div>
+
+  <div class="sec">Tools</div>
+  <div class="tiles">
+  <a class="tl" style="--i:0" href="/updates"><span class="tl-ic">📣</span><span><b>Post an update</b><small>Photos, recordings, posters</small></span></a>
+  <a class="tl" style="--i:1" href="/questions"><span class="tl-ic">📝</span><span><b>Past questions</b><small>Add and manage</small></span></a>
+  <a class="tl" style="--i:2" href="/admin/chats"><span class="tl-ic">💬</span><span><b>Chats</b><small>Talk to students</small></span></a>
+  <a class="tl" style="--i:3" href="/admin/users"><span class="tl-ic">👥</span><span><b>Users</b><small>Accounts and plans</small></span></a>
+  <a class="tl" style="--i:4" href="/admin/content"><span class="tl-ic">📚</span><span><b>Free resources</b><small>Documents and posts</small></span></a>
+  <a class="tl" style="--i:5" href="/admin/ai-removal-jobs"><span class="tl-ic">🧹</span><span><b>AI removal</b><small>Jobs for writers</small></span></a>
+  <a class="tl" style="--i:6" href="/admin/feed"><span class="tl-ic">🛡️</span><span><b>Moderate feed</b><small>Reports and bans</small></span></a>
+  <a class="tl" style="--i:7" href="/admin/api-health"><span class="tl-ic">🩺</span><span><b>Site health</b><small>Check the services</small></span></a>
+  </div>
+
+  <div class="ins" id="ins" >
+    <div><strong>Use it like an app</strong><p>Install it on your phone or computer for one-tap access.</p></div>
+    <button class="ad-btn pri" data-install hidden>Install app</button>
+    <p data-ios-hint hidden style="flex-basis:100%">On iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+  </div>
+</main>
+
+<nav class="ad-tabs" aria-label="Admin tabs">
+  <a class="on" href="/admin-app/"><span>🏠</span>Home</a>
+  <a href="/updates"><span>📣</span>Updates</a>
+  <a href="/questions"><span>📝</span>Questions</a>
+  <a href="/admin/chats"><span>💬</span>Chats{% if s.unread %}<b>{{ s.unread if s.unread < 100 else '99+' }}</b>{% endif %}</a>
+  <a href="/admin/users"><span>👥</span>Users</a>
+</nav>
+{% endblock %}

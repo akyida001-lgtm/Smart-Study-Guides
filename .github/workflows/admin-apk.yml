@@ -1,0 +1,51 @@
+name: Build Admin APK
+
+# Run it by hand: GitHub > Actions > "Build Admin APK" > Run workflow.
+# When it finishes, open the run and download "ssg-admin-apk" (the .apk inside is the Android app).
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Point the app at your site (set the repository variable ADMIN_APP_URL to change it)
+        working-directory: admin-apk
+        env:
+          ADMIN_APP_URL: ${{ vars.ADMIN_APP_URL }}
+        run: |
+          URL="${ADMIN_APP_URL:-https://smart-study-guides.com/admin-app/}"
+          node -e "const f='capacitor.config.json',c=require('./'+f);c.server.url=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(c,null,2))" "$URL"
+          cat capacitor.config.json
+
+      - name: Install and create the Android project
+        working-directory: admin-apk
+        run: |
+          npm install
+          npx cap add android
+          pip install pillow
+          python make_android_icons.py
+          npx cap sync android
+
+      - name: Build the APK
+        working-directory: admin-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssg-admin-apk
+          path: admin-apk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

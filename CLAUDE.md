@@ -31,3 +31,10 @@
   (pictures: OpenAI `gpt-4o` vision with `OPENAI_API_KEY`, long screenshots are read in overlapping slices; PDF: `pypdf`; Word: `python-docx`).
   The admin can correct the text before saving. It is stored inside each file's JSON (`files[].text`), shown under the picture, and searchable.
 
+## Admin app (`/admin-app`)
+- Own sign-in (username + password) at `/admin-app/login`, a dashboard at `/admin-app/`, installable as an app on phone and desktop (PWA: manifest + service worker).
+- Credentials are **never in the code or the app**. They are Vercel environment variables: `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH`
+  (bcrypt hash made with `python tools/make_admin_hash.py`). Signing in creates one staff account (`admin-<username>`), so all admin tools work.
+- Wrong guesses are limited (5 per address per 15 minutes, table `admin_login_attempts`).
+- Android APK: `admin-apk/` (Capacitor wrapper) built by the GitHub workflow `.github/workflows/admin-apk.yml` (run it from the Actions tab, download `ssg-admin-apk`).
+

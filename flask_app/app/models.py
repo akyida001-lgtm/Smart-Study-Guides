@@ -541,3 +541,13 @@ class PastQuestion(db.Model):
     created_by   = db.Column(db.String(64), nullable=True)
     created_at   = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
+
+class AdminLoginAttempt(db.Model):
+    """One try to sign in to the admin app. Used to slow down password guessing."""
+    __tablename__ = "admin_login_attempts"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    ip         = db.Column(db.String(64), nullable=False, index=True)
+    ok         = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+

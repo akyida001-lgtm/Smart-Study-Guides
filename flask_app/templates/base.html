@@ -1193,5 +1193,9 @@ body.is-admin .no-copy *::selection { background: highlight; }
   if (window.ssgWhenActive) window.ssgWhenActive(init); else init();
 })();
 </script>
+{% if session.get('admin_app') and current_user.is_authenticated and current_user.is_staff %}
+<a class="admin-pill" href="/admin-app/">⚙ Admin home</a>
+<style>.admin-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;padding:9px 14px;border-radius:999px;font:700 12.5px 'Open Sans',sans-serif;color:#fff !important;text-decoration:none;background:rgba(8,17,31,.92);border:1px solid rgba(45,212,191,.6);box-shadow:0 10px 24px -10px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.admin-pill:hover{border-color:#2dd4bf}</style>
+{% endif %}
 </body>
 </html>

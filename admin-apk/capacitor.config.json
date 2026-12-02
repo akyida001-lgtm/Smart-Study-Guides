@@ -6,7 +6,21 @@
   "server": {
     "url": "https://smart-study-guides.com/admin-app/",
     "cleartext": false,
-    "allowNavigation": ["smart-study-guides.com", "*.smart-study-guides.com"]
+    "allowNavigation": [
+      "smart-study-guides.com",
+      "*.smart-study-guides.com"
+    ]
   },
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
 }

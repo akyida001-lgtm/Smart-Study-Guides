@@ -1,0 +1,38 @@
+{% extends "admin_app/_layout.html" %}
+{% block title %}Alerts{% endblock %}
+{% block head %}<style>
+.ah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.ah h1{font-size:clamp(22px,4.5vw,28px);font-weight:800}
+.nl{display:grid;gap:10px}
+.nt{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.nt:hover{transform:translateY(-2px);border-color:var(--acc)}
+.nt.new{background:linear-gradient(180deg,rgba(45,212,191,.12),var(--card));border-color:rgba(45,212,191,.45)}
+.nt-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--card2);flex:none}
+.nt-b{flex:1;min-width:0}.nt-b b{display:block;font:700 14.5px Montserrat}.nt-b span{display:block;color:var(--mut);font-size:13px;word-break:break-word}
+.nt time{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.nt.new::after{content:"";width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none;margin-top:6px}
+.empty{text-align:center;color:var(--mut);padding:48px 0}
+</style>{% endblock %}
+{% block body %}
+<main class="ad-main">
+  <div class="ah"><h1>Alerts</h1><button class="ad-btn" id="nt-all" type="button">Mark all read</button></div>
+  {% if items %}
+  <div class="nl">
+    {% for it in items %}
+    <a class="nt {{ 'new' if not it.read }}" href="{{ it.url }}" data-id="{{ it.id }}">
+      <span class="nt-ic">{{ it.icon }}</span>
+      <span class="nt-b"><b>{{ it.title }}</b><span>{{ it.body }}</span></span>
+      <time datetime="{{ it.when.isoformat() }}Z">{{ it.when.strftime('%d %b %H:%M') }}</time>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">🔔<br>Nothing yet. New orders, messages and payments will show up here.</div>{% endif %}
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.nt time').forEach(function(t){var d=new Date(t.getAttribute('datetime'));if(!isNaN(d))t.textContent=d.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});});
+  function mark(body){return fetch('/admin-app/api/notifications/read',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});}
+  document.querySelectorAll('.nt.new').forEach(function(a){a.addEventListener('click',function(){mark({id:a.dataset.id});});});
+  document.getElementById('nt-all').addEventListener('click',function(){mark({}).then(function(){document.querySelectorAll('.nt.new').forEach(function(a){a.classList.remove('new');});if(window.ssgAdminRefresh)ssgAdminRefresh();});});
+})();
+</script>
+{% endblock %}

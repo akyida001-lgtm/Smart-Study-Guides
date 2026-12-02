@@ -551,3 +551,15 @@ class AdminLoginAttempt(db.Model):
     ok         = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
+
+class AdminPushToken(db.Model):
+    """A phone that has the admin app installed and wants push notifications (Firebase Cloud Messaging token)."""
+    __tablename__ = "admin_push_tokens"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    user_id    = db.Column(db.String, nullable=False, index=True)
+    token      = db.Column(db.String(400), nullable=False, unique=True)
+    platform   = db.Column(db.String(20), nullable=False, default="android")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+

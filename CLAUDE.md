@@ -37,4 +37,10 @@
   (bcrypt hash made with `python tools/make_admin_hash.py`). Signing in creates one staff account (`admin-<username>`), so all admin tools work.
 - Wrong guesses are limited (5 per address per 15 minutes, table `admin_login_attempts`).
 - Android APK: `admin-apk/` (Capacitor wrapper) built by the GitHub workflow `.github/workflows/admin-apk.yml` (run it from the Actions tab, download `ssg-admin-apk`).
+- **Admin notifications and phone push:** every event (new assignment leaves draft, student chat message, human order and writer delivery, AI-removal job, payment, feed report,
+  signup) becomes a notification for staff (`app/admin_notify.py`, caught by SQLAlchemy listeners, no route code involved) and a push to admin phones through Firebase Cloud Messaging.
+  Needs the Vercel variable `FIREBASE_SERVICE_ACCOUNT_JSON`, and the GitHub secret `GOOGLE_SERVICES_JSON` when building the APK. The number on the app icon is the unread count.
+- **Admin-only shell:** while signed in through the admin app, only admin tools are reachable; client pages redirect to `/admin-app/`. The admin session lasts 30 days.
+- The admin account needs `id_hash` set, otherwise `require_login` sends every admin page to the ID form (this was the cause of the "log in again" loop).
+- APK: workflow `Build Admin APK` publishes `SSG-Admin.apk` on the repository's Releases page (tag `admin-apk`). It is signed with the fixed key `admin-apk/debug.keystore`, so builds install as updates.
 

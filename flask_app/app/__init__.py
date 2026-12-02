@@ -33,6 +33,17 @@ def create_app():
     app.config["SESSION_COOKIE_SECURE"]      = True
     app.config["SESSION_COOKIE_HTTPONLY"]    = True
 
+    # Admin app sessions last 30 days; everyone else keeps the 4-hour limit.
+    from flask.sessions import SecureCookieSessionInterface
+    from datetime import datetime as _dt, timezone as _tz
+
+    class _SessionInterface(SecureCookieSessionInterface):
+        def get_expiration_time(self, app, session):
+            if session.permanent:
+                return _dt.now(_tz.utc) + (timedelta(days=30) if session.get("admin_app") else app.permanent_session_lifetime)
+            return None
+    app.session_interface = _SessionInterface()
+
     logging.basicConfig(level=logging.INFO)
 
     db.init_app(app)
@@ -44,7 +55,7 @@ def create_app():
                              HumanOrder, HumanOrderMessage, HumanOrderFile,
                              JobDocument, OAuth,
                              Subscription, DailyUsage,
-                             Post, PostMedia, PastQuestion, AdminLoginAttempt)
+                             Post, PostMedia, PastQuestion, AdminLoginAttempt, AdminPushToken)
         db.create_all()
         # Add identity columns if upgrading from an older schema
         from sqlalchemy import inspect as sa_inspect, text
@@ -275,6 +286,8 @@ def create_app():
     app.register_blueprint(questions_bp)
     from .admin_app import admin_app_bp
     app.register_blueprint(admin_app_bp)
+    from . import admin_notify
+    admin_notify.install(app)
 
     # ── Sign out after 4 hours of inactivity ───────────────────────────────────
     IDLE_TIMEOUT_SECONDS = 4 * 60 * 60
@@ -303,7 +316,8 @@ def create_app():
             return None
         now  = int(_time.time())
         last = _s.get("last_active")
-        if last is not None and now - int(last) > IDLE_TIMEOUT_SECONDS:
+        idle_limit = 30 * 24 * 3600 if _s.get("admin_app") else IDLE_TIMEOUT_SECONDS    # the admin app stays signed in for 30 days
+        if last is not None and now - int(last) > idle_limit:
             _logout()
             _s.clear()
             if _r.path.startswith("/api/"):

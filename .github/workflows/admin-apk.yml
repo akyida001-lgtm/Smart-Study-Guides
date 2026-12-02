@@ -1,9 +1,13 @@
 name: Build Admin APK
 
 # Run it by hand: GitHub > Actions > "Build Admin APK" > Run workflow.
-# When it finishes, open the run and download "ssg-admin-apk" (the .apk inside is the Android app).
+# When it finishes, the APK is published on the "Releases" page (right side of the repository home page) as SSG-Admin.apk.
+# Open that page on your phone and tap SSG-Admin.apk to install. Each new build installs as an update over the old one.
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -38,14 +42,46 @@ jobs:
           python make_android_icons.py
           npx cap sync android
 
+      - name: Firebase (phone push) - only if the GOOGLE_SERVICES_JSON secret is set
+        working-directory: admin-apk
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase config added: push notifications will work."
+          else
+            echo "No GOOGLE_SERVICES_JSON secret: building without phone push."
+          fi
+
+      - name: Allow notifications, set the version, use the fixed signing key
+        working-directory: admin-apk
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q POST_NOTIFICATIONS "$MANIFEST" || sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' "$MANIFEST"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
+
       - name: Build the APK
         working-directory: admin-apk/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Name the file
+        run: cp admin-apk/android/app/build/outputs/apk/debug/app-debug.apk SSG-Admin.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: ssg-admin-apk
-          path: admin-apk/android/app/build/outputs/apk/debug/app-debug.apk
+          path: SSG-Admin.apk
           if-no-files-found: error
+
+      - name: Publish on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: admin-apk
+          name: SSG Admin app (Android)
+          body: "Open this page on your Android phone and tap SSG-Admin.apk to install. Latest build: ${{ github.run_number }}."
+          files: SSG-Admin.apk
+          make_latest: true

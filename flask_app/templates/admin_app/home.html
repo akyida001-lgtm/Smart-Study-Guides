@@ -14,7 +14,8 @@
 @media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tl{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
 .tl:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 36px -18px rgba(45,212,191,.5)}
-.tl-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--card2)}
+.tl-ic{position:relative;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--card2)}
+.tl-b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ef4444;color:#fff;font:700 11.5px/20px Montserrat,sans-serif;font-style:normal;text-align:center}.tl-b[hidden]{display:none}
 .tl b{display:block;font:700 15px Montserrat}.tl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ins{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(34,197,94,.08));border:1px solid rgba(45,212,191,.35)}
 .ins p{margin:0;font-size:13.5px;color:var(--mut)}.ins strong{color:var(--tx);display:block;font-size:15px}
@@ -22,23 +23,13 @@
 @media(prefers-reduced-motion:reduce){.st,.tl{animation:none}}
 </style>{% endblock %}
 {% block body %}
-<header class="ad-top">
-  <a class="ad-brand" href="/admin-app/"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""><span>SSG<small>Admin</small></span></a>
-  <nav class="ad-nav" aria-label="Admin">
-    <a class="on" href="/admin-app/">Home</a><a href="/updates">Updates</a><a href="/questions">Questions</a><a href="/admin/chats">Chats</a><a href="/admin/users">Users</a><a href="/admin/content">Resources</a>
-  </nav>
-  <span class="ad-grow"></span>
-  <button class="ad-btn" data-install hidden>Install app</button>
-  <a class="ad-btn" href="/admin-app/logout">Sign out</a>
-</header>
-
 <main class="ad-main">
   <div class="hd"><h1>Hello, {{ who }}</h1><p>Here is how the site is doing.</p></div>
 
   <div class="sec">Needs attention</div>
   <div class="stats">
     <a class="st {% if s.unread %}hot{% endif %}" style="--i:0" href="/admin/chats"><b>{{ s.unread if s.unread is not none else '—' }}</b><span>Unread chat messages{% if s.chats %} ({{ s.chats }} open){% endif %}</span></a>
-    <a class="st {% if s.orders %}hot{% endif %}" style="--i:1" href="/admin/users"><b>{{ s.orders if s.orders is not none else '—' }}</b><span>Human orders waiting</span></a>
+    <a class="st {% if s.orders %}hot{% endif %}" style="--i:1" href="/writers"><b>{{ s.orders if s.orders is not none else '—' }}</b><span>Human orders waiting</span></a>
     <a class="st {% if s.removals %}hot{% endif %}" style="--i:2" href="/admin/ai-removal-jobs"><b>{{ s.removals if s.removals is not none else '—' }}</b><span>AI-removal jobs waiting</span></a>
     <a class="st {% if s.reports %}hot{% endif %}" style="--i:3" href="/admin/feed"><b>{{ s.reports if s.reports is not none else '—' }}</b><span>Feed reports this week</span></a>
   </div>
@@ -53,28 +44,22 @@
 
   <div class="sec">Tools</div>
   <div class="tiles">
-  <a class="tl" style="--i:0" href="/updates"><span class="tl-ic">📣</span><span><b>Post an update</b><small>Photos, recordings, posters</small></span></a>
-  <a class="tl" style="--i:1" href="/questions"><span class="tl-ic">📝</span><span><b>Past questions</b><small>Add and manage</small></span></a>
-  <a class="tl" style="--i:2" href="/admin/chats"><span class="tl-ic">💬</span><span><b>Chats</b><small>Talk to students</small></span></a>
-  <a class="tl" style="--i:3" href="/admin/users"><span class="tl-ic">👥</span><span><b>Users</b><small>Accounts and plans</small></span></a>
-  <a class="tl" style="--i:4" href="/admin/content"><span class="tl-ic">📚</span><span><b>Free resources</b><small>Documents and posts</small></span></a>
-  <a class="tl" style="--i:5" href="/admin/ai-removal-jobs"><span class="tl-ic">🧹</span><span><b>AI removal</b><small>Jobs for writers</small></span></a>
-  <a class="tl" style="--i:6" href="/admin/feed"><span class="tl-ic">🛡️</span><span><b>Moderate feed</b><small>Reports and bans</small></span></a>
-  <a class="tl" style="--i:7" href="/admin/api-health"><span class="tl-ic">🩺</span><span><b>Site health</b><small>Check the services</small></span></a>
+    <a class="tl" style="--i:0" href="/admin-app/notifications"><span class="tl-ic">🔔<em class="tl-b" data-badge="notifs" hidden></em></span><span><b>Alerts</b><small>Everything that happened</small></span></a>
+    <a class="tl" style="--i:1" href="/admin/chats"><span class="tl-ic">💬<em class="tl-b" data-badge="chats" hidden></em></span><span><b>Chats</b><small>Talk to students</small></span></a>
+    <a class="tl" style="--i:2" href="/writers"><span class="tl-ic">✍️</span><span><b>Human orders</b><small>Writers and deliveries</small></span></a>
+    <a class="tl" style="--i:3" href="/admin/users"><span class="tl-ic">👥</span><span><b>Users</b><small>Accounts and plans</small></span></a>
+    <a class="tl" style="--i:4" href="/updates"><span class="tl-ic">📣</span><span><b>Post an update</b><small>Photos, recordings, posters</small></span></a>
+    <a class="tl" style="--i:5" href="/questions"><span class="tl-ic">📝</span><span><b>Past questions</b><small>Add and manage</small></span></a>
+    <a class="tl" style="--i:6" href="/admin/content"><span class="tl-ic">📚</span><span><b>Free resources</b><small>Documents and posts</small></span></a>
+    <a class="tl" style="--i:7" href="/admin/ai-removal-jobs"><span class="tl-ic">🧹</span><span><b>AI removal</b><small>Jobs for writers</small></span></a>
+    <a class="tl" style="--i:8" href="/admin/feed"><span class="tl-ic">🛡️</span><span><b>Moderate feed</b><small>Reports and bans</small></span></a>
+    <a class="tl" style="--i:9" href="/admin/api-health"><span class="tl-ic">🩺</span><span><b>Site health</b><small>Check the services</small></span></a>
   </div>
 
-  <div class="ins" id="ins" >
+  <div class="ins">
     <div><strong>Use it like an app</strong><p>Install it on your phone or computer for one-tap access.</p></div>
     <button class="ad-btn pri" data-install hidden>Install app</button>
     <p data-ios-hint hidden style="flex-basis:100%">On iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
   </div>
 </main>
-
-<nav class="ad-tabs" aria-label="Admin tabs">
-  <a class="on" href="/admin-app/"><span>🏠</span>Home</a>
-  <a href="/updates"><span>📣</span>Updates</a>
-  <a href="/questions"><span>📝</span>Questions</a>
-  <a href="/admin/chats"><span>💬</span>Chats{% if s.unread %}<b>{{ s.unread if s.unread < 100 else '99+' }}</b>{% endif %}</a>
-  <a href="/admin/users"><span>👥</span>Users</a>
-</nav>
 {% endblock %}

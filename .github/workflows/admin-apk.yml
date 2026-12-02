@@ -61,7 +61,7 @@ jobs:
           grep -q POST_NOTIFICATIONS "$MANIFEST" || sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' "$MANIFEST"
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
-          cat >> android/app/build.gradle <<GRADLE
+          sed "s#__KEYSTORE__#$GITHUB_WORKSPACE/admin-apk/debug.keystore#" signing.gradle.txt >> android/app/build.gradle
 
 android {
     signingConfigs {

@@ -63,17 +63,6 @@ jobs:
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
           sed "s#__KEYSTORE__#$GITHUB_WORKSPACE/admin-apk/debug.keystore#" signing.gradle.txt >> android/app/build.gradle
 
-android {
-    signingConfigs {
-        debug {
-            storeFile file("$GITHUB_WORKSPACE/admin-apk/debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
-        }
-    }
-}
-GRADLE
 
       - name: Build the APK
         working-directory: admin-apk/android

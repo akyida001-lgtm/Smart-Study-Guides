@@ -38,11 +38,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('/admin-app/sw
   var dp=null, btns=function(){return document.querySelectorAll('[data-install]');};
   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;btns().forEach(function(b){b.hidden=false;});});
+  var card=function(){var c=document.getElementById('ins');if(c)c.hidden=false;};
+  var inApp=standalone||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();if(inApp)return;dp=e;btns().forEach(function(b){b.hidden=false;});card();});
   window.addEventListener('appinstalled',function(){btns().forEach(function(b){b.hidden=true;});});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-install]');if(!b)return;
     if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;btns().forEach(function(x){x.hidden=true;});});}});
-  if(ios&&!standalone)document.querySelectorAll('[data-ios-hint]').forEach(function(h){h.hidden=false;});
+  if(ios&&!inApp){document.querySelectorAll('[data-ios-hint]').forEach(function(h){h.hidden=false;});card();}
 })();
 </script>
 </body></html>
